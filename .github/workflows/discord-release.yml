@@ -1,0 +1,44 @@
+
+name: Announce Release to Discord
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  discord:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Discord Announcement
+        run: |
+          curl -X POST ${{ secrets.DISCORD_WEBHOOK_URL }} \
+            -H "Content-Type: application/json" \
+            -d '{
+              "content": "🎉 **New PirateBot Release!**",
+              "embeds": [
+                {
+                  "title": "'"${{ github.event.release.name }}"'",
+                  "description": "'"${DESCRIPTION}"'",
+                  "url": "'"${{ github.event.release.html_url }}"'",
+                  "color": 5814783,
+                  "fields": [
+                    {
+                      "name": "Version",
+                      "value": "'"${{ github.event.release.tag_name }}"'",
+                      "inline": true
+                    },
+                    {
+                      "name": "Download",
+                      "value": "[PirateBot.zip](https://github.com/0zerobg0-coder/piratebot-releases/releases/latest/download/PirateBot.zip)",
+                      "inline": true
+                    }
+                  ],
+                  "footer": {
+                    "text": "Released at"
+                  },
+                  "timestamp": "'"${{ github.event.release.published_at }}"'"
+                }
+              ]
+            }'
+        env:
+          DESCRIPTION: ${{ github.event.release.body }}
