@@ -1,4 +1,3 @@
-
 name: Announce Release to Discord
 
 on:
@@ -10,35 +9,47 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Send Discord Announcement
-        run: |
-          curl -X POST ${{ secrets.DISCORD_WEBHOOK_URL }} \
-            -H "Content-Type: application/json" \
-            -d '{
-              "content": "🎉 **New PirateBot Release!**",
-              "embeds": [
-                {
-                  "title": "'"${{ github.event.release.name }}"'",
-                  "description": "'"${DESCRIPTION}"'",
-                  "url": "'"${{ github.event.release.html_url }}"'",
-                  "color": 5814783,
-                  "fields": [
-                    {
-                      "name": "Version",
-                      "value": "'"${{ github.event.release.tag_name }}"'",
-                      "inline": true
-                    },
-                    {
-                      "name": "Download",
-                      "value": "[PirateBot.zip](https://github.com/0zerobg0-coder/piratebot-releases/releases/latest/download/PirateBot.zip)",
-                      "inline": true
-                    }
-                  ],
-                  "footer": {
-                    "text": "Released at"
-                  },
-                  "timestamp": "'"${{ github.event.release.published_at }}"'"
-                }
-              ]
-            }'
         env:
-          DESCRIPTION: ${{ github.event.release.body }}
+          RELEASE_NAME: ${{ github.event.release.name }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TIME: ${{ github.event.release.published_at }}
+          WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          # Hier bauen wir das JSON absolut sicher zusammen, damit Zeilenumbrüche nicht abstürzen
+          JSON_PAYLOAD=$(jq -n \
+            --arg content "🎉 **New PirateBot Release!**" \
+            --arg title "$RELEASE_NAME" \
+            --arg desc "$RELEASE_BODY" \
+            --arg url "$RELEASE_URL" \
+            --arg tag "$RELEASE_TAG" \
+            --arg time "$RELEASE_TIME" \
+            '{
+              content: $content,
+              embeds: [{
+                title: $title,
+                description: $desc,
+                url: $url,
+                color: 5814783,
+                fields: [
+                  {
+                    name: "Version",
+                    value: $tag,
+                    inline: true
+                  },
+                  {
+                    name: "Download",
+                    value: "[PirateBot.zip](https://github.com/0zerobg0-coder/piratebot-releases/releases/latest/download/PirateBot.zip)",
+                    inline: true
+                  }
+                ],
+                footer: {
+                  text: "Released at"
+                },
+                timestamp: $time
+              }]
+            }')
+
+          # Befehl an Discord senden
+          curl -X POST -H "Content-Type: application/json" -d "$JSON_PAYLOAD" "$WEBHOOK_URL"
