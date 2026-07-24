@@ -17,7 +17,6 @@ jobs:
           RELEASE_TIME: ${{ github.event.release.published_at }}
           WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
-          # Hier bauen wir das JSON absolut sicher zusammen, damit Zeilenumbrüche nicht abstürzen
           JSON_PAYLOAD=$(jq -n \
             --arg content "🎉 **New PirateBot Release!**" \
             --arg title "$RELEASE_NAME" \
@@ -29,7 +28,6 @@ jobs:
               content: $content,
               embeds: [{
                 title: $title,
-                description: $desc,
                 url: $url,
                 color: 5814783,
                 fields: [
@@ -42,6 +40,11 @@ jobs:
                     name: "Download",
                     value: "[PirateBot.zip](https://github.com/0zerobg0-coder/piratebot-releases/releases/latest/download/PirateBot.zip)",
                     inline: true
+                  },
+                  {
+                    name: "📝 Changelog",
+                    value: $desc,
+                    inline: false
                   }
                 ],
                 footer: {
