@@ -1,1 +1,1 @@
-# piratebot-releases Beta
+# piratebot-releases
